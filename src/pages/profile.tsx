@@ -1,244 +1,109 @@
-import { useEffect, useState } from "react";
-import AppLayout from "../layouts/AppLayout";
-import { supabase } from "../lib/supabase";
-import { getSessions, type StudySession } from "../lib/sessions";
+import DeadlineSync from '../components/DeadlineSync'
+import { useMemo, useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../lib/auth'
+import { useSessions } from '../hooks/useSessions'
+import { summarize, formatMinutes } from '../lib/study'
+import { LoadState, SessionCard, Stat } from '../components/SessionParts'
 
-export default function ProfilePage() {
-  const [userEmail, setUserEmail] = useState("");
-  const [sessions, setSessions] = useState<StudySession[]>([]);
-  const [loading, setLoading] = useState(true);
+export function Component() {
+  const { user, rename, signOut } = useAuth()
+  const navigate = useNavigate()
+  const query = useSessions()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const stats = useMemo(() => summarize(query.data ?? []), [query.data])
 
-  useEffect(() => {
-    async function loadProfile() {
-      try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
-        setUserEmail(user?.email || "");
-
-        const sessionData = await getSessions();
-        setSessions(sessionData);
-      } catch (error) {
-        console.error("Profile load error:", error);
-      } finally {
-        setLoading(false);
+  async function change(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault()
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      if (!event) {
+        await signOut()
+        navigate('/auth', { replace: true })
+      } else {
+        await rename(String(new FormData(event.currentTarget).get('name')))
+        setMessage('Name saved.')
       }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Please try again.')
+    } finally {
+      setBusy(false)
     }
-
-    loadProfile();
-  }, []);
-
-  const totalMinutes = sessions.reduce(
-    (sum, session) => sum + session.duration,
-    0
-  );
-
-  const totalHours = Math.floor(totalMinutes / 60);
-  const remainingMinutes = totalMinutes % 60;
-
-  const categoryMap = sessions.reduce<Record<string, number>>((acc, session) => {
-    acc[session.category] = (acc[session.category] || 0) + session.duration;
-    return acc;
-  }, {});
-
-  const topCategory =
-    Object.entries(categoryMap).sort((a, b) => b[1] - a[1])[0]?.[0] || "None";
-
-  const allTags = sessions.flatMap((session) => session.tags || []);
-  const tagCounts = allTags.reduce<Record<string, number>>((acc, tag) => {
-    acc[tag] = (acc[tag] || 0) + 1;
-    return acc;
-  }, {});
-
-  const mostUsedTags = Object.entries(tagCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([tag]) => tag);
-
-  const displayName = userEmail ? userEmail.split("@")[0] : "User";
-
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    window.location.href = "/auth";
-  };
-
-  if (loading) {
-    return (
-      <AppLayout>
-        <section className="profile-page">
-          <div className="profile-container">
-            <p>Loading profile...</p>
-          </div>
-        </section>
-      </AppLayout>
-    );
   }
 
   return (
-    <AppLayout>
-      <section className="profile-page">
-        <div className="profile-container">
-          <div className="profile-grid">
-            <aside className="profile-sidebar">
-              <div className="profile-card user-card">
-                <div className="avatar-wrap">
-                  <img
-                    src={`https://api.dicebear.com/7.x/initials/svg?seed=${displayName}`}
-                    alt="Profile avatar"
-                    className="profile-avatar"
-                  />
-                  <button className="avatar-edit-btn" type="button">
-                    ▣
-                  </button>
-                </div>
-
-                <h2>{displayName}</h2>
-                <p className="profile-email">{userEmail}</p>
-
-                <button className="edit-profile-btn" type="button">
-                  ✎ Edit Profile
-                </button>
-              </div>
-
-              <div className="profile-card settings-card">
-                <h3>Account Settings</h3>
-
-                <div className="settings-list">
-                  <button className="settings-item" type="button">
-                    <span className="settings-icon">🛡</span>
-                    <span>Security</span>
-                  </button>
-
-                  <button className="settings-item" type="button">
-                    <span className="settings-icon">🔑</span>
-                    <span>Change Password</span>
-                  </button>
-
-                  <button className="settings-item" type="button">
-                    <span className="settings-icon">🔔</span>
-                    <span>Notifications</span>
-                  </button>
-                </div>
-
-                <div className="settings-divider" />
-
-                <button
-                  className="settings-item signout"
-                  type="button"
-                  onClick={handleSignOut}
-                >
-                  <span className="settings-icon">↪</span>
-                  <span>Sign Out</span>
-                </button>
-              </div>
-            </aside>
-
-            <main className="profile-main">
-              <section className="insights-section">
-                <h1>Study Insights</h1>
-
-                <div className="insights-grid">
-                  <div className="insight-card">
-                    <div className="insight-top">
-                      <div className="insight-icon purple">⏱</div>
-                      <span className="insight-trend">↗ 12%</span>
-                    </div>
-                    <p className="insight-label">Total Time</p>
-                    <h2>
-                      {totalHours}h {remainingMinutes}m
-                    </h2>
-                  </div>
-
-                  <div className="insight-card">
-                    <div className="insight-top">
-                      <div className="insight-icon blue">📘</div>
-                    </div>
-                    <p className="insight-label">Top Category</p>
-                    <h2>{topCategory}</h2>
-                    <span className="insight-subtext">
-                      Based on your session duration
-                    </span>
-                  </div>
-
-                  <div className="insight-card">
-                    <div className="insight-top">
-                      <div className="insight-icon gray">🏷</div>
-                    </div>
-                    <p className="insight-label">Most Used Tags</p>
-
-                    <div className="tag-pills">
-                      {mostUsedTags.length === 0 ? (
-                        <span>No tags yet</span>
-                      ) : (
-                        mostUsedTags.map((tag) => (
-                          <span key={tag}>
-                            #{tag.replace(/^#/, "")}
-                          </span>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <section className="recent-card">
-                <div className="recent-header">
-                  <h2>Recent Sessions</h2>
-                  <button
-                    className="view-all-link"
-                    type="button"
-                    onClick={() => {
-                      window.location.href = "/dashboard";
-                    }}
-                  >
-                    View All
-                  </button>
-                </div>
-
-                <div className="recent-list">
-                  {sessions.length === 0 ? (
-                    <p>No recent sessions yet.</p>
-                  ) : (
-                    sessions.slice(0, 5).map((session) => (
-                      <div key={session.id} className="recent-item">
-                        <div className={`session-icon ${session.status}`}>
-                          {session.status === "completed" && "✓"}
-                          {session.status === "in_progress" && "✦"}
-                          {session.status === "planned" && "○"}
-                        </div>
-
-                        <div className="recent-info">
-                          <h3>{session.title}</h3>
-                          <p>
-                            {session.category}
-                            <span className="dot-sep">•</span>
-                            {new Date(session.created_at).toLocaleString()}
-                          </p>
-                        </div>
-
-                        <div className="recent-meta">
-                          <div className="recent-duration">
-                            {Math.floor(session.duration / 60)}h{" "}
-                            {session.duration % 60}m
-                          </div>
-                          <span
-                            className={`status-pill ${session.status
-                              .toLowerCase()
-                              .replace("_", "-")}`}
-                          >
-                            {session.status.replace("_", " ").toUpperCase()}
-                          </span>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </section>
-            </main>
+    <section className="profile-page">
+      <div className="profile-grid">
+        <aside className="profile-sidebar">
+          <div className="profile-card user-card">
+            <div className="profile-avatar">{user?.name[0]?.toUpperCase()}</div>
+            <h2>{user?.name}</h2>
+            <p className="profile-email">{user?.email}</p>
+            <form className="form-group" onSubmit={change}>
+              <label htmlFor="name">Display name</label>
+              <input
+                name="name"
+                id="name"
+                key={user?.name}
+                defaultValue={user?.name}
+                required
+                maxLength={60}
+              />
+              <button className="edit-profile-btn" disabled={busy}>
+                Save name
+              </button>
+            </form>
+            {error && (
+              <p role="alert" className="error">
+                {error}
+              </p>
+            )}
+            {message && <p role="status">{message}</p>}
+            <button className="small-btn danger" disabled={busy} onClick={() => change()}>
+              Sign Out
+            </button>
           </div>
+        </aside>
+        <div className="profile-main">
+          <h1>Study insights</h1>
+          {!query.data ? (
+            <LoadState query={query} />
+          ) : (
+            <>
+              <DeadlineSync rows={query.data} />
+              <div className="stats-grid">
+                <Stat
+                  label="Completed time"
+                  value={formatMinutes(stats.total)}
+                  hint={stats.done + ' sessions'}
+                />
+                <Stat label="Top category" value={stats.top || '—'} hint="By completed minutes" />
+                <Stat
+                  label="Most used tags"
+                  value={stats.tags.map(([tag]) => '#' + tag).join(' ') || '—'}
+                  hint="Across all sessions"
+                />
+              </div>
+              <div className="section-title-row">
+                <h2>Recent sessions</h2>
+                <Link className="back-link" to="/dashboard">
+                  View all
+                </Link>
+              </div>
+              <div className="session-list">
+                {!query.data.length && <p>No sessions yet.</p>}
+                {query.data.slice(0, 5).map((s) => (
+                  <SessionCard key={s.id} row={s} compact />
+                ))}
+              </div>
+            </>
+          )}
         </div>
-      </section>
-    </AppLayout>
-  );
+      </div>
+    </section>
+  )
 }
