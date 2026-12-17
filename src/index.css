@@ -165,3 +165,8 @@
   .doc-page .doc-seal { display: none; }
   @page { size: A4; margin: 3.7cm 2.6cm 3.5cm 2.8cm; }
 }
+
+.route-loading { padding: 6rem 1rem; text-align: center; color: var(--color-ink-500); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

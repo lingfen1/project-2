@@ -1,7 +1,7 @@
 {
   "name": "derun-legal",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,36 +10,45 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "test:live": "RUN_LIVE=1 vitest run test/golden.live.test.ts test/schema-probe.live.test.ts"
+    "test:live": "node scripts/live.mjs",
+    "check": "npm run lint && npm run test && npm run build",
+    "test:browser": "node scripts/browser-check.mjs",
+    "test:sdk": "node scripts/sdk-check.mjs",
+    "test:intake": "node scripts/intake-check.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.134.0",
-    "@supabase/supabase-js": "^2.118.0",
-    "@vercel/blob": "^2.8.2",
-    "clsx": "^2.1.1",
-    "docx": "^9.7.1",
-    "file-saver": "^2.0.5",
-    "jose": "^6.2.12",
-    "lucide-react": "^1.41.0",
-    "mammoth": "^1.13.0",
-    "pdfjs-dist": "^5.7.284",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-router": "^8.3.1",
-    "zod": "^4.6.7",
-    "zustand": "^5.0.15"
+    "@anthropic-ai/sdk": "0.134.0",
+    "@supabase/supabase-js": "2.118.0",
+    "@vercel/blob": "2.8.2",
+    "clsx": "2.1.1",
+    "docx": "9.7.1",
+    "file-saver": "2.0.5",
+    "jose": "6.2.12",
+    "lucide-react": "1.41.0",
+    "mammoth": "1.13.0",
+    "pdfjs-dist": "5.7.284",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router": "8.3.1",
+    "zod": "4.6.7",
+    "zustand": "5.0.15"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/file-saver": "^2.0.7",
-    "@types/node": "^24.13.3",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.0",
-    "oxlint": "^1.79.0",
-    "tailwindcss": "^4.3.3",
-    "typescript": "~6.0.2",
-    "vite": "^8.2.2",
-    "vitest": "^5.0.4"
+    "@tailwindcss/vite": "4.3.3",
+    "@types/file-saver": "2.0.7",
+    "@types/node": "24.13.3",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "6.1.1",
+    "oxlint": "1.81.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3",
+    "vite": "8.2.2",
+    "vitest": "5.0.4",
+    "@electric-sql/pglite": "0.6.3",
+    "playwright": "1.62.1"
+  },
+  "engines": {
+    "node": "^22.22.0 || ^24.0.0 || >=26.0.0"
   }
 }

@@ -194,6 +194,8 @@ export interface Draft {
   intake?: DraftIntake
   /** Set once the draft has been synced to a signed-in account. */
   ownerId?: string
+  /** Distinguishes retries from independent edits at the same clock time. */
+  revision?: string
   status: DraftStatus
   createdAt: string
   updatedAt: string

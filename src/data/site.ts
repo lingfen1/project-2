@@ -24,8 +24,8 @@ export const faqs: FAQ[] = [
     category: 'security',
     q: { zh: '我填写的案件数据是否会上传服务器？', en: 'Is the case data I enter uploaded to a server?' },
     a: {
-      zh: '起诉状向导中手动填写的当事人信息与案件事实仅保存在您的浏览器本地，不会上传至我们的服务器。使用“上传合同智能起草”时，合同文件、当事人信息与纠纷描述会通过加密通道发送至德润的起草服务及 Anthropic API 进行处理；上传的文件在处理完成后即删除，相关数据不会用于模型训练，生成的草稿同样仅保存在本地。具体请参见我们的隐私政策。',
-      en: 'Party details and case facts you type into the complaint wizard stay in your browser and are never uploaded to our servers. When you use "Draft from a contract", the contract files, party details and dispute description are sent over an encrypted connection to the Derun drafting service and to the Anthropic API for processing; uploaded files are deleted once processed, the data is not used to train models, and the generated draft is likewise stored only locally. See our privacy policy for details.',
+      zh: '云端账户的草稿存入 Supabase。本机演示的草稿只保存在此浏览器。上传合同会将文件和案情发送到起草服务，启用模型时还会发送给 Anthropic。请使用虚构资料。',
+      en: 'Cloud accounts save drafts to Supabase. Preview accounts save them in this browser. Contract uploads go to the drafting service and, in live mode, to Anthropic. Use fictional materials only.',
     },
   },
   {
@@ -123,8 +123,8 @@ export const faqs: FAQ[] = [
     category: 'security',
     q: { zh: '平台是否会保存我的历史起诉状草稿？', en: 'Does the platform save my past complaint drafts?' },
     a: {
-      zh: '默认情况下，起诉状草稿保存在您的浏览器本地存储中，仅您本人可以在同一设备、同一浏览器中访问。如果您登录账户并主动开启云端同步功能，草稿将加密保存在云端，以便您在不同设备间继续编辑，您可以随时在账户设置中删除云端保存的全部历史草稿。',
-      en: 'By default, complaint drafts are saved in your browser’s local storage, accessible only to you on the same device and browser. If you log in and actively enable cloud sync, drafts are stored encrypted in the cloud so you can continue editing across devices; you can delete all cloud-saved drafts at any time in your account settings.',
+      zh: '云端账户的草稿存入 Supabase。本机演示的草稿只保存在此浏览器。上传合同会将文件和案情发送到起草服务，启用模型时还会发送给 Anthropic。请使用虚构资料。',
+      en: 'Cloud accounts save drafts to Supabase. Preview accounts save them in this browser. Contract uploads go to the drafting service and, in live mode, to Anthropic. Use fictional materials only.',
     },
   },
   {

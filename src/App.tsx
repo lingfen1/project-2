@@ -1,7 +1,11 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { Layout } from './components/layout/Layout'
-import Home from './pages/Home'
+import RequireAuth from './auth/RequireAuth'
+import { DraftLayout, WorkspaceLayout } from './components/layout/WorkspaceLayout'
+
+// Defer the large reference catalogues and editor until their route is requested.
+const Home = lazy(() => import('./pages/Home'))
 
 const Generate = lazy(() => import('./pages/generate/Generate'))
 const Intake = lazy(() => import('./pages/generate/Intake'))
@@ -19,6 +23,7 @@ const Templates = lazy(() => import('./pages/Templates'))
 const Guides = lazy(() => import('./pages/Guides'))
 const GuideDetail = lazy(() => import('./pages/GuideDetail'))
 const Lawyers = lazy(() => import('./pages/Lawyers'))
+const Profile = lazy(() => import('./pages/Profile'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Assistant = lazy(() => import('./pages/Assistant'))
 const Pricing = lazy(() => import('./pages/Pricing'))
@@ -35,9 +40,17 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
-            <Route path="/generate" element={<Generate />} />
-            <Route path="/generate/intake" element={<Intake />} />
-            <Route path="/generate/:id" element={<Generate />} />
+            <Route element={<RequireAuth />}>
+              <Route element={<WorkspaceLayout />}>
+                <Route path="dashboard" element={<Dashboard />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="generate" element={<DraftLayout />}>
+                  <Route index element={<Generate />} />
+                  <Route path="intake" element={<Intake />} />
+                  <Route path=":id" element={<Generate />} />
+                </Route>
+              </Route>
+            </Route>
             <Route path="/cases" element={<Cases />} />
             <Route path="/cases/:id" element={<CaseDetail />} />
             <Route path="/laws" element={<Laws />} />
@@ -52,7 +65,6 @@ export default function App() {
             <Route path="/guides" element={<Guides />} />
             <Route path="/guides/:id" element={<GuideDetail />} />
             <Route path="/lawyers" element={<Lawyers />} />
-            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/assistant" element={<Assistant />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/about" element={<About />} />

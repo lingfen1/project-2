@@ -1,4 +1,4 @@
--- Profiles: one row per auth user, created by trigger. Accounts are invite-only (public sign-up disabled in Auth settings).
+-- A profile is created for each new Auth user. Configure email signup in Supabase Auth.
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   email text,
